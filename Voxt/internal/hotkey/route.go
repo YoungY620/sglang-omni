@@ -32,6 +32,8 @@ const (
 	Cancel
 	// Paste the last result.
 	Paste
+	// StopAgent stops recording and sends the final result to the agent.
+	StopAgent
 )
 
 func (a Action) String() string {
@@ -44,6 +46,8 @@ func (a Action) String() string {
 		return "cancel"
 	case Paste:
 		return "paste"
+	case StopAgent:
+		return "stop-agent"
 	}
 	return "none"
 }
@@ -83,6 +87,12 @@ type Decision struct {
 // (a Transcribe one, not a note, with the setting on). For PasteLast the
 // caller also requires its own chord to be Return.
 func Route(e proto.HotkeyEventParams, phase Phase, holdBinding, strict string, finish bool) Decision {
+	if e.Binding == AgentFinishID {
+		if phase == Recording && e.Phase == proto.PhaseTrigger {
+			return Decision{Action: StopAgent}
+		}
+		return Decision{}
+	}
 	if e.Binding == FinishID {
 		if phase == Recording && e.Phase == proto.PhaseTrigger && finish {
 			return Decision{Action: Stop}

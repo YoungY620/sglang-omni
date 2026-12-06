@@ -75,6 +75,7 @@ type app struct {
 	llmDbg llmDebugState // llm_debug.go
 	remoteState
 	sessionState
+	agentState
 	overlayState
 	transcribeState
 	historyState

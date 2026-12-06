@@ -285,6 +285,27 @@ func (m *Manager) Stop(id string) {
 	}
 }
 
+// StopToAgent selects the agent destination only when it wins the recording's
+// stop. A later key cannot redirect a result that already chose its destination.
+func (m *Manager) StopToAgent(id string) bool {
+	m.mu.Lock()
+	r, snap := m.find(id)
+	ok := r != nil && snap.State == Recording && !r.req.Note && !r.req.Try &&
+		(r.req.Kind == store.KindTranscribe || r.req.Kind == store.KindTranslate)
+	m.mu.Unlock()
+	if !ok {
+		return false
+	}
+	chosen := false
+	r.stopOnce.Do(func() {
+		r.agent.Store(true)
+		r.recordStopAt(r.now())
+		close(r.stop)
+		chosen = true
+	})
+	return chosen
+}
+
 // Cancel ends session id where it is: nothing more is delivered or kept.
 func (m *Manager) Cancel(id string) {
 	m.mu.Lock()
@@ -317,6 +338,11 @@ func (m *Manager) Cancel(id string) {
 func (m *Manager) SkipLLM(id string) {
 	m.mu.Lock()
 	r, snap := m.find(id)
+	if r != nil && r.agent.Load() {
+		m.mu.Unlock()
+		m.Cancel(id) // A command must never execute the unprocessed transcript.
+		return
+	}
 	if r != nil && snap.State == Composing && snap.CanSkip && r.cleanupChoice == cleanupUndecided {
 		r.skipped.Store(true)
 		r.llmStop()
@@ -331,6 +357,11 @@ func (m *Manager) SkipLLM(id string) {
 func (m *Manager) StopLLM(id string) {
 	m.mu.Lock()
 	r, snap := m.find(id)
+	if r != nil && r.agent.Load() {
+		m.mu.Unlock()
+		m.Cancel(id) // A partial answer is not an executable command.
+		return
+	}
 	if r != nil && snap.CanStop() {
 		r.stopped.Store(true)
 		r.llmStop()

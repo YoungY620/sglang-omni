@@ -126,3 +126,6 @@ Meeting detection	L	TestChatHoldSurvivesMute	Real Lark microphone ownership whil
 Meeting detection	L	TestMeetingsHintWithPendingCard	none
 Meeting detection	L	TestMeetingDetectOff	none
 Meeting summary types out	L	TestMeetingSummaryTypesOutOnce	The pace is checked on screenshots only
+Voice task finish destination	L	TestAgentFinishShortcut	Physical modifier taps and insertion into a real app are checked by hand
+Voice task final result and single delivery	L	TestAgentReceivesFinalResult	none
+Pi task process lifecycle	L	TestJSONSubmission	Real model execution is checked by the opt-in TestLivePiTask

@@ -146,6 +146,10 @@ This table lists every `VOXTNEW_*` variable that the Go code, the Swift helper o
 | `VOXTNEW_TEXTFIT_AUDIT` | `1` lists text that does not fit. `strict` fails on any. | Unset: no audit |
 | `VOXTNEW_TEXTFIT_AUDIT_OUT` | File where the text fit audit writes its list. | Unset: log only |
 | `VOXTNEW_TEXTFIT_PROBE` | Any value runs the probe of the MyGo text engine (useful on macOS). | Unset: the probe skips |
+| `VOXTNEW_PI_EXECUTABLE` | Pi executable used by voice task submission. | `pi` on PATH, then `~/bin/pi` |
+| `VOXTNEW_PI_MODEL` | Pi provider/model selected by the local launcher. | Pi's own configured model |
+| `VOXTNEW_PI_LIVE` | `1` runs the opt-in real Pi artifact test; invoked manually by the developer. | Unset: skipped |
+| `VOXTNEW_PI_WORKDIR` | Working directory of Pi tasks. Set by the developer or local launcher. | `pi-workspace` in the app data directory |
 | `VOXTNEW_UPDATE_GOLDEN` | `1` rewrites golden files and fixtures instead of comparing with them. | Unset: compare |
 | `VOXTNEW_UPDATE_KEY` | File with the update signing key for `scripts/release.sh`. | `~/.config/voxtnew-release/update-keys/mygo-update.key` |
 | `VOXTNEW_W0_RESOURCES` | `1` runs the resource baseline measurement (`scripts/benchmarks.sh`). | Unset: the test skips |
@@ -174,3 +178,11 @@ The [UI development guide](ui-development.md) explains how to render fixtures an
 - [CHANGELOG.md](../CHANGELOG.md): changes by version. [CONTRIBUTING.md](../CONTRIBUTING.md): how to send a change.
 
 Voxt takes the place of the Swift Voxt (1.x) that this repository held before 2.0.0: installing it replaces that app's Voxt.app in Applications, and the two keep their data apart; Voxt can import the old app's dictionary, history, downloaded speech models, and language model and speech service setups ([docs/voxt-migration.md](voxt-migration.md)). Some names inside stay VoxtNew (its Swift packages, processes, bundle id and data folders). It started as a copy of [Auralink](https://github.com/hehehai/Auralink), the same author's app on remote models, which rewrote [Voxt](https://github.com/hehehai/voxt) on Go and MyGo with [AudioSmith](https://github.com/hehehai/AudioSmith)'s interface; its local model runtimes and their request policies follow Voxt's.
+
+## Voice tasks in this fork
+
+Right Option starts dictation; Right Option + Right Shift starts spoken translation. While either records, Right Option finishes with normal delivery and a standalone Right Command finishes with Pi delivery, even with Strict shortcuts enabled. Right Command keeps its Notes action when idle. Notes, Rewrite, Return finishing and Escape keep their existing behavior. Set Translate's shortcut to Right Option + Right Shift in the existing feature page; the upstream default remains unchanged.
+
+Pi receives the final processed result (the translation for Translate), never an ASR preview. A failed processing or submission does not paste the command. Escape during processing cancels an agent command; it never submits raw or partial text. Each task has a fresh Pi process in one-shot JSON mode, independent of the voice session; only one task runs at a time. The app's Logs show metadata under source `pi`. Task metadata is also in `<data>/pi-tasks/<session-id>.jsonl`; Pi's own conversation files, which contain text and tool output, are in `<data>/pi-tasks/sessions/`. Metadata logs do not include instruction text or tool output. `received` confirms that Pi emitted the submitted user message; `finished` means the run settled, not that the user's objective was independently verified. Lost communication is `unknown` and is never automatically retried. This first version uses Pi print mode and has no interactive dialog bridge.
+
+The fork replaces the installed Voxt app and intentionally reuses its existing data, Keychain entries and model cache. Keep a local rollback copy before replacement. Update checks point at the fork rather than the upstream release feed. The local build uses ad hoc signing; macOS may require granting permissions again after replacement.

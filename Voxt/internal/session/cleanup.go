@@ -100,7 +100,7 @@ func (r *run) transcribe(text string) {
 	}
 	ordinaryTranscribe := r.ordinaryTranscribe()
 	policy := r.m.cfg.CleanupLatency
-	softDeadline := policy.AutoFallbackAfter > 0 && ordinaryTranscribe
+	softDeadline := policy.AutoFallbackAfter > 0 && ordinaryTranscribe && !r.agent.Load()
 	if ordinaryTranscribe {
 		level := "debug"
 		if softDeadline {
@@ -119,7 +119,7 @@ func (r *run) transcribe(text string) {
 	}
 	if cleanupRequested {
 		card := r.settings.Features.Transcribe.ShowCard && !r.req.Note && !r.req.Try // a note is saved, not shown
-		r.m.update(r, func(s *Snapshot) { s.State, s.CanSkip, s.Card, s.Spoken = Composing, true, card, text })
+		r.m.update(r, func(s *Snapshot) { s.State, s.CanSkip, s.Card, s.Spoken = Composing, !r.agent.Load(), card, text })
 		llmStart := r.now()
 		var deadlineAt time.Time
 		if softDeadline {

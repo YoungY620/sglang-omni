@@ -53,6 +53,9 @@ type Config struct {
 	// Notes keeps the results of note sessions (nil: they show in the
 	// card, with a problem).
 	Notes store.Notes
+	// Agent hands a finished result to an independently owned task. It must
+	// return after submission rather than waiting for the task to finish.
+	Agent func(id, text string) error
 	// Settings returns the current settings (memory only); Locale the UI
 	// language, for a main language left to follow it.
 	Settings func() settings.Settings

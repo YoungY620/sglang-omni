@@ -465,6 +465,9 @@ func Build(f settings.Features, enabled []string) Plan {
 			add(id, f.Sessions[i], proto.BehaviorTap)
 		}
 	}
+	if slices.Contains(enabled, AgentFinishID) {
+		p = agentFinishPlan(p)
+	}
 	if slices.Contains(enabled, Meeting) {
 		for i, h := range f.Meeting.Hotkeys {
 			add(ID(Meeting, i), h, Behavior(h.Trigger))

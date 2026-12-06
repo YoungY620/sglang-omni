@@ -232,6 +232,8 @@ type Snapshot struct {
 	// (Delivery says why it was not inserted). While the model writes,
 	// Card says the answer streams into the card.
 	Inserted bool
+	// Agent: the final result was submitted to an independently running task.
+	Agent    bool
 	Card     bool
 	Delivery deliver.Reason
 	// ImageHint says which picture went to the language model

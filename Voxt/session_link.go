@@ -194,7 +194,9 @@ func (a *app) openSessions() {
 		logs.Append(core.LogEntry{Time: time.Now(), Level: core.SeverityInfo, Source: sessionSource, Message: "experimental cleanup fallback enabled: " + cleanupLatency.AutoFallbackAfter.String() + " after Stop"})
 	}
 	resolve, resolveASR, resolveLLM := sessionResolvers(lm)
+	a.openAgent()
 	a.mgr = session.New(session.Config{
+		Agent:  a.piAgent.Submit,
 		Audio:  session.HelperAudio{H: sup},
 		Text:   a.textIO(), // family_runtime.go: the family's paste rule
 		Select: session.HelperText{H: sup},
@@ -332,6 +334,11 @@ func (a *app) sessionEnded(s session.Snapshot) {
 		a.historyChanged() // a try keeps nothing, but the pages may show it
 		return
 	}
+	if s.Agent {
+		a.showNotice(sessionNotice{text: i18n.T("Pi task started. See Logs for progress."), ok: true})
+		a.historyChanged()
+		return
+	}
 	a.titleSession(s)
 	if a.prefs.General.CopyResult && s.Card && s.Result != "" && s.State != session.Failed {
 		a.copyRecent(s.Result, false) // tray.go: the clipboard keeps each result
@@ -440,6 +447,9 @@ func (a *app) closeSessions() {
 	}
 	if a.mgr != nil {
 		a.mgr.Close()
+	}
+	if a.piAgent != nil {
+		a.piAgent.Close()
 	}
 	if a.hasMenu {
 		for _, acc := range a.carbon {

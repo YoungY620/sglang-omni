@@ -162,8 +162,20 @@ func (a *app) hotkeyFired(e proto.HotkeyEventParams) {
 		finish = err == nil && chord.Equal(returnChord)
 	}
 	phase := a.hotkeyPhase()
-	d := hotkey.Route(e, phase, a.sess.HoldBinding, a.strictFeature(), finish)
+	strict := a.strictFeature()
+	if !a.sess.Note && (a.sess.Kind == store.KindTranscribe || a.sess.Kind == store.KindTranslate) {
+		feature, index, ok := hotkey.ParseID(e.Binding)
+		keys := a.prefs.Features.Transcribe.Hotkeys
+		if ok && feature == hotkey.Transcribe && index < len(keys) && keys[index].Keys == "RightOption" {
+			strict = "" // Only the explicit normal-finish key bypasses strict routing.
+		}
+	}
+	d := hotkey.Route(e, phase, a.sess.HoldBinding, strict, finish)
 	switch d.Action {
+	case hotkey.StopAgent:
+		if a.mgr != nil {
+			a.mgr.StopToAgent(a.sess.ID)
+		}
 	case hotkey.Start:
 		if n, ok := hotkey.SessionSlot(d.Feature); ok {
 			// Session 1, 2 or 3 of the list, or the next one, around (#4005).
@@ -271,6 +283,10 @@ func (a *app) returnFinishes() bool {
 // hotkeyPlan is what the settings' shortcuts become.
 func (a *app) hotkeyPlan() hotkey.Plan {
 	shown := slices.DeleteFunc(slices.Clone(liveFeatures), a.prefs.Features.IsHidden)
+	if a.sess.State == session.Recording && !a.sess.Note && !a.sess.Try &&
+		(a.sess.Kind == store.KindTranscribe || a.sess.Kind == store.KindTranslate) {
+		shown = append(shown, hotkey.AgentFinishID)
+	}
 	if a.returnFinishes() {
 		shown = append(shown, hotkey.FinishID)
 	}

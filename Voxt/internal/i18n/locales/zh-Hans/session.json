@@ -31,5 +31,6 @@
   "Nothing here yet. Start a Rewrite, Translate or Transcribe and it runs in this session.": "这里还没有内容。开始一次改写、翻译或转录，它就在这个会话里进行。",
   "History is off, so sessions end when Voxt quits.": "历史已关闭，退出 Voxt 后会话不保留。",
   "Rename session": "重命名会话",
-  "The instruction could not be polished, so it was sent as heard.": "指令润色失败，已按识别原文发送。"
+  "The instruction could not be polished, so it was sent as heard.": "指令润色失败，已按识别原文发送。",
+  "Pi task started. See Logs for progress.": "Pi 任务已启动，可在日志中查看进度。"
 }
