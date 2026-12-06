@@ -254,6 +254,7 @@ func (a *app) trayItems() []*mygo.MenuItem {
 	}
 	items = append(items,
 		mygo.Separator(),
+		&mygo.MenuItem{Label: i18n.T("Pi output"), Click: act(a.showAgentOutput)},
 		&mygo.MenuItem{Label: i18n.T("Open Voxt"), Click: act(a.showMainWindow)},
 		&mygo.MenuItem{Label: i18n.T("Settings…"), Click: act(func() { a.showMainWindow(); a.navigate("/settings") })},
 	)

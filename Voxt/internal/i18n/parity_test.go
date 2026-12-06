@@ -208,7 +208,7 @@ func TestKeyParity(t *testing.T) {
 // catalogAreas are the areas with their own zh-Hans catalog file: the
 // areas of the decoupling (docs/architecture.md), plus notes.
 var catalogAreas = []string{
-	"appenhance", "dictionary", "feature", "history", "home", "legacy",
+	"agent", "appenhance", "dictionary", "feature", "history", "home", "legacy",
 	"meeting", "models", "notes", "onboarding", "overlay", "remote",
 	"session", "settings", "share", "shell", "snippets", "updates",
 }

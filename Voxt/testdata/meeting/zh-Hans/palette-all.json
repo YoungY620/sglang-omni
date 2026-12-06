@@ -135,6 +135,11 @@
         "keys": "⌘K"
       },
       {
+        "id": "pi-output",
+        "group": "显示",
+        "title": "Pi 输出"
+      },
+      {
         "id": "logs-panel",
         "group": "显示",
         "title": "显示或隐藏日志面板",

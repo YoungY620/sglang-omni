@@ -335,7 +335,7 @@ func (a *app) sessionEnded(s session.Snapshot) {
 		return
 	}
 	if s.Agent {
-		a.showNotice(sessionNotice{text: i18n.T("Pi task started. See Logs for progress."), ok: true})
+		a.showNotice(sessionNotice{text: i18n.T("Pi task started. Open Pi output to see its reply."), ok: true})
 		a.historyChanged()
 		return
 	}

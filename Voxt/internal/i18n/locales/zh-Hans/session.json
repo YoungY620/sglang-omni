@@ -32,5 +32,5 @@
   "History is off, so sessions end when Voxt quits.": "历史已关闭，退出 Voxt 后会话不保留。",
   "Rename session": "重命名会话",
   "The instruction could not be polished, so it was sent as heard.": "指令润色失败，已按识别原文发送。",
-  "Pi task started. See Logs for progress.": "Pi 任务已启动，可在日志中查看进度。"
+  "Pi task started. Open Pi output to see its reply.": "Pi 任务已启动，打开 Pi 输出可查看答复。"
 }

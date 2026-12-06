@@ -135,6 +135,11 @@
         "keys": "⌘K"
       },
       {
+        "id": "pi-output",
+        "group": "View",
+        "title": "Pi output"
+      },
+      {
         "id": "logs-panel",
         "group": "View",
         "title": "Show or hide the logs panel",

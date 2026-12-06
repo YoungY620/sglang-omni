@@ -138,3 +138,4 @@ Meeting summary types out	L	TestMeetingSummaryTypesOutOnce	The pace is checked o
 Voice task finish destination	L	TestAgentFinishShortcut	Physical modifier taps and insertion into a real app are checked by hand
 Voice task final result and single delivery	L	TestAgentReceivesFinalResult	none
 Pi task process lifecycle	L	TestJSONSubmission	Real model execution is checked by the opt-in TestLivePiTask
+pi-output	L	TestAgentOutput	native inactive focus and clipboard: docs/manual-test.md

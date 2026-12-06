@@ -100,6 +100,7 @@ func (a *app) commands() []command {
 
 	view := i18n.T("View")
 	add("palette", view, i18n.T("Command palette"), "Command palette", "⌘K", true, a.openPalette)
+	add("pi-output", view, i18n.T("Pi output"), "Pi output agent", "", true, a.showAgentOutput)
 	add("logs-panel", view, i18n.T("Show or hide the logs panel"), "Show or hide the logs panel", "⇧⌘L", true, a.toggleLogsPanel)
 	add("shortcuts", view, i18n.T("Keyboard shortcuts"), "Keyboard shortcuts", "?", true, func() { a.sheetOpen = true })
 	add("helper-restart", view, i18n.T("Restart helper"), "Restart helper", "", true, a.restartHelper)

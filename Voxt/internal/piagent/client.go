@@ -23,6 +23,8 @@ type Config struct {
 	// Log receives metadata only; command text and tool output stay in Pi's
 	// own session files, not the application's diagnostic log.
 	Log func(level, message string)
+	// Update runs on the reader goroutine. It must not wait for the UI.
+	Update func(Update)
 }
 
 type Client struct {
@@ -104,12 +106,15 @@ func (c *Client) Submit(id, text string) error {
 }
 
 type record struct {
-	Type       string                            `json:"type"`
-	ToolName   string                            `json:"toolName"`
-	ToolCallID string                            `json:"toolCallId"`
-	IsError    bool                              `json:"isError"`
-	Aborted    bool                              `json:"aborted"`
-	Message    struct{ Role, StopReason string } `json:"message"`
+	Type       string `json:"type"`
+	ToolName   string `json:"toolName"`
+	ToolCallID string `json:"toolCallId"`
+	IsError    bool   `json:"isError"`
+	Aborted    bool   `json:"aborted"`
+	Message    struct {
+		Role, StopReason string
+		Content          json.RawMessage
+	} `json:"message"`
 }
 
 func (c *Client) consume(id string, cmd *exec.Cmd, out io.ReadCloser, f *os.File, cancel context.CancelFunc) {
@@ -136,9 +141,17 @@ func (c *Client) consume(id string, cmd *exec.Cmd, out io.ReadCloser, f *os.File
 		c.log("info", "Pi task %s: %s %s", id, event, r.ToolName)
 		return true
 	}
+	state := Update{TaskID: id, Phase: "started"}
+	notify := func(phase, tool string) {
+		state.Phase, state.Tool = phase, tool
+		if c.cfg.Update != nil {
+			c.cfg.Update(state)
+		}
+	}
 	write("started", record{})
+	notify("started", "")
 	reader := bufio.NewReader(out)
-	terminal, modelFailed, received := "unknown", false, false
+	lastStop, settled, aborted, received, broken := "", false, false, false, false
 	for {
 		// ReadString splits only on LF, as required by Pi's protocol. Events
 		// may contain long messages, so bufio.Scanner's default limit is unsuitable.
@@ -147,40 +160,62 @@ func (c *Client) consume(id string, cmd *exec.Cmd, out io.ReadCloser, f *os.File
 			var r record
 			if json.Unmarshal([]byte(line), &r) != nil {
 				write("protocol_error", record{})
+				broken = true
 				cancel()
 				break
 			}
 			switch r.Type {
 			case "agent_start", "tool_execution_start", "tool_execution_end", "auto_retry_start", "auto_retry_end":
 				write(r.Type, r)
+				state.ToolFailed = r.Type == "tool_execution_end" && r.IsError
+				notify(r.Type, r.ToolName)
 			case "message_end":
 				if r.Message.Role == "user" && !received {
 					received = true
 					write("received", r)
 				}
 				if r.Message.Role == "assistant" {
-					modelFailed = r.Message.StopReason == "error" || r.Message.StopReason == "aborted"
+					lastStop = r.Message.StopReason
+					text, decodeErr := assistantText(r.Message.Content)
+					if decodeErr != nil {
+						broken = true
+						cancel()
+					} else if text != "" {
+						if state.Text != "" {
+							state.Text += "\n\n"
+						}
+						state.Text += text
+						notify("responding", "")
+					}
 				}
 			case "agent_settled":
-				terminal = "finished"
-				if r.Aborted {
-					terminal = "cancelled"
-				} else if modelFailed {
-					terminal = "failed"
-				}
+				settled, aborted = true, r.Aborted
 			}
 		}
 		if err != nil {
 			if err != io.EOF {
+				broken = true
 				cancel()
 			}
 			break
 		}
 	}
-	if err := cmd.Wait(); err != nil && terminal == "finished" {
-		terminal = "failed"
+	err := cmd.Wait()
+	terminal := "unknown"
+	if settled && !broken {
+		switch {
+		case aborted || lastStop == "aborted":
+			terminal = "cancelled"
+		case lastStop == "error" || err != nil:
+			terminal = "failed"
+		case lastStop == "length":
+			terminal = "truncated"
+		case lastStop == "stop":
+			terminal = "finished"
+		}
 	}
 	write(terminal, record{})
+	notify(terminal, "")
 }
 
 func (c *Client) log(level, format string, args ...any) {

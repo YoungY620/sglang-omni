@@ -1,0 +1,9 @@
+{
+  "Title": "Pi output",
+  "Status": "Run ended",
+  "Text": "## 检查完成 / Check complete\n\n已保存结果。The result is ready.\n\n- 第一项 / First item\n- 第二项 / Second item",
+  "Empty": "No text output yet.",
+  "CopyLabel": "Copy",
+  "CloseLabel": "Close",
+  "Busy": false
+}

@@ -26,6 +26,9 @@ func TestMain(m *testing.M) {
 		}
 		text := string(data)
 		enc := json.NewEncoder(os.Stdout)
+		if outputFixture(text, enc) {
+			os.Exit(0)
+		}
 		if text == "crash" {
 			os.Exit(1)
 		}

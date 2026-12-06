@@ -1,0 +1,15 @@
+{
+  "No text output yet.": "暂无文字输出。",
+  "No Pi task yet": "还没有 Pi 任务",
+  "During recording, press Right Command to send the result to Pi.": "录音时，按右侧 Command 将结果发送给 Pi。",
+  "Run ended": "本轮已结束",
+  "Pi failed. See Logs for task details.": "Pi 执行失败，请在日志中查看任务详情。",
+  "Pi was cancelled": "Pi 已取消",
+  "Pi output was cut short": "Pi 输出被截断",
+  "Result not confirmed. See Logs for task details.": "结果未确认，请在日志中查看任务详情。",
+  "Running tool: %s": "正在运行工具：%s",
+  "Tool ended: %s": "工具已结束：%s",
+  "Pi is retrying": "Pi 正在重试",
+  "Pi is working": "Pi 正在执行",
+  "Tool failed: %s": "工具执行失败：%s"
+}

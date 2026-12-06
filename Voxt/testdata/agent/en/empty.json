@@ -1,0 +1,9 @@
+{
+  "Title": "Pi output",
+  "Status": "No Pi task yet",
+  "Text": "",
+  "Empty": "During recording, press Right Command to send the result to Pi.",
+  "CopyLabel": "Copy",
+  "CloseLabel": "Close",
+  "Busy": false
+}

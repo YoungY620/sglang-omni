@@ -1,0 +1,9 @@
+{
+  "Title": "Pi 输出",
+  "Status": "还没有 Pi 任务",
+  "Text": "",
+  "Empty": "录音时，按右侧 Command 将结果发送给 Pi。",
+  "CopyLabel": "复制",
+  "CloseLabel": "关闭",
+  "Busy": false
+}

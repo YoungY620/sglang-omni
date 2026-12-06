@@ -1456,3 +1456,7 @@ Before release, verify on the exact built head and record the result:
 - Press End from the overlay, menu and detected-end card while tracks stop and while the final pass runs. There must be one final pass, and a pending Keep/Discard question must stay open.
 
 These platform interactions are not covered by the injected-AX unit tests alone. The production-source `5c87b585d` Chrome render measurements and enabled native-window checks are recorded in [Chrome accessibility validation](chrome-accessibility-validation.md). Title-bar dragging, freehand resize, VoiceOver and third-party window managers remain unverified; no new installed-app recording result is claimed. The linked manual runner covers future accessibility changes.
+
+### Pi 输出（fork）
+
+录音后按右侧 Command，将安全的测试指令交给 Pi。确认浮窗显示工具进度和最终正文，且原应用保持前台。复制后核对完整正文。关闭浮窗不停止任务；后续消息不自动重开。通过菜单栏或命令面板的「Pi 输出」重开后可继续查看。本轮结果在退出后不恢复，历史全文在 Pi session 文件中。
