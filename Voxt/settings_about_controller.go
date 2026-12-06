@@ -34,7 +34,7 @@ type aboutServices interface {
 // licence, the source and the third-party notices are linked from
 // Settings → About.
 const (
-	repoURL    = "https://github.com/sgl-project/sglang-omni"
+	repoURL    = "https://github.com/YoungY620/sglang-omni"
 	sourceURL  = repoURL + "/tree/main/Voxt"
 	issuesURL  = repoURL + "/issues/new"
 	licenceURL = repoURL + "/blob/main/Voxt/LICENSE"

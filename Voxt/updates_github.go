@@ -43,7 +43,7 @@ import (
 
 // releasesURL lists the repository's releases, newest first; tests use
 // their server's.
-const releasesURL = "https://api.github.com/repos/sgl-project/sglang-omni/releases?per_page=30"
+const releasesURL = "https://api.github.com/repos/YoungY620/sglang-omni/releases?per_page=30"
 
 // releaseTimeout bounds a check; tests shorten it.
 var releaseTimeout = 10 * time.Second
