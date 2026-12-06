@@ -139,3 +139,4 @@ Voice task finish destination	L	TestAgentFinishShortcut	Physical modifier taps a
 Voice task final result and single delivery	L	TestAgentReceivesFinalResult	none
 Pi task process lifecycle	L	TestJSONSubmission	Real model execution is checked by the opt-in TestLivePiTask
 pi-output	L	TestAgentOutput	native inactive focus and clipboard: docs/manual-test.md
+Pi output window quit	L	TestAgentOutputWindowClose	native App.Quit sequence: docs/manual-test.md

@@ -9,6 +9,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
 	"github.com/sgl-project/sglang-omni/Voxt/internal/i18n"
 	"github.com/sgl-project/sglang-omni/Voxt/internal/piagent"
@@ -150,5 +151,22 @@ func TestAgentOutputFixtures(t *testing.T) {
 				}
 			})
 		}
+	}
+}
+
+func TestAgentOutputWindowClose(t *testing.T) {
+	a, _, _ := newTestApp(t)
+	a.showAgentOutput()
+	e := &mygo.CloseEvent{}
+	a.agentOutputClosing(e)
+	if !e.DefaultPrevented() || a.agentVisible {
+		t.Fatal("ordinary close must hide without destroying the panel")
+	}
+	a.showAgentOutput()
+	a.quitting = true // connectWindowLife's OnBeforeQuit sets this before windows close
+	e = &mygo.CloseEvent{}
+	a.agentOutputClosing(e)
+	if e.DefaultPrevented() {
+		t.Fatal("Pi output vetoed application quit")
 	}
 }

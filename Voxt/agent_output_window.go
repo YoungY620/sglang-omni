@@ -63,7 +63,7 @@ func (a *app) syncAgentOutput() {
 		opts.HoverWhileInactive = true
 		w.win = mygo.NewWindow(opts)
 		w.win.SetMovable(true)
-		w.win.OnClose(func(e *mygo.CloseEvent) { e.PreventDefault(); a.hideAgentOutput() })
+		w.win.OnClose(a.agentOutputClosing)
 	}
 	w.win.Invalidate()
 	if !w.shown {
@@ -83,4 +83,13 @@ func (a *app) closeAgentOutput() {
 		a.agentWindow.win = nil
 	}
 	a.agentWindow.shown, a.agentVisible = false, false
+}
+
+// App.Quit closes every window after OnBeforeQuit sets quitting. Only an
+// ordinary window close hides this panel; it must not veto application quit.
+func (a *app) agentOutputClosing(e *mygo.CloseEvent) {
+	if !a.quitting {
+		e.PreventDefault()
+		a.hideAgentOutput()
+	}
 }
